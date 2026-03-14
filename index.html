@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <title>交通工具速率大比拼</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f4f9; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .input-group { display: flex; align-items: center; margin-bottom: 15px; gap: 10px; padding: 10px; border-bottom: 1px solid #eee; }
+        .input-group label { width: 60px; font-weight: bold; }
+        input { width: 80px; padding: 5px; }
+        
+        /* 動畫區域 */
+        .race-track { margin: 30px 0; background: #333; padding: 20px 10px; border-radius: 5px; position: relative; overflow: hidden; }
+        .lane { height: 50px; border-bottom: 1px dashed #666; position: relative; display: flex; align-items: center; }
+        .vehicle { position: absolute; left: 0; transition: left 3s linear; font-size: 30px; }
+        .finish-line { position: absolute; right: 20px; top: 0; bottom: 0; border-left: 5px double white; }
+
+        /* 摺疊面板 */
+        details { margin-top: 20px; background: #eef; padding: 10px; border-radius: 5px; }
+        summary { cursor: pointer; font-weight: bold; color: #3366cc; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🚌 交通工具速率大比拼</h2>
+    
+    <div id="inputs">
+        <div class="input-group" id="bus-row">
+            <label>巴士</label>
+            距離: <input type="number" class="dist" value="100"> 
+            <select class="dist-unit"><option value="m">米</option><option value="km">公里</option></select>
+            時間: <input type="number" class="time" value="10">
+            <select class="time-unit"><option value="s">秒</option><option value="hr">小時</option></select>
+        </div>
+        <div class="input-group" id="minibus-row">
+            <label>小巴</label>
+            距離: <input type="number" class="dist" value="150"> 
+            <select class="dist-unit"><option value="m">米</option><option value="km">公里</option></select>
+            時間: <input type="number" class="time" value="10">
+            <select class="time-unit"><option value="s">秒</option><option value="hr">小時</option></select>
+        </div>
+        <div class="input-group" id="taxi-row">
+            <label>的士</label>
+            距離: <input type="number" class="dist" value="200"> 
+            <select class="dist-unit"><option value="m">米</option><option value="km">公里</option></select>
+            時間: <input type="number" class="time" value="10">
+            <select class="time-unit"><option value="s">秒</option><option value="hr">小時</option></select>
+        </div>
+    </div>
+
+    <button onclick="startRace()" style="width: 100%; padding: 10px; background: #28a745; color: white; border: none; cursor: pointer; font-size: 16px;">開始比賽！</button>
+
+    <div class="race-track">
+        <div class="finish-line"></div>
+        <div class="lane"><span id="bus-v" class="vehicle">🚌</span></div>
+        <div class="lane"><span id="minibus-v" class="vehicle">🚐</span></div>
+        <div class="lane"><span id="taxi-v" class="vehicle">🚕</span></div>
+    </div>
+
+    <details>
+        <summary>📊 查看計算方法與結果</summary>
+        <div id="results">
+            <table>
+                <thead>
+                    <tr><th>工具</th><th>換算距離 (m)</th><th>換算時間 (s)</th><th>速率 (m/s)</th></tr>
+                </thead>
+                <tbody id="result-body">
+                    </tbody>
+            </table>
+            <p style="margin-top:10px;">公式：<strong>速率 = 距離 ÷ 時間</strong></p>
+        </div>
+    </details>
+</div>
+
+<script>
+function startRace() {
+    const rows = ['bus', 'minibus', 'taxi'];
+    let speeds = [];
+    let resultHTML = '';
+
+    rows.forEach(type => {
+        const row = document.getElementById(type + '-row');
+        let d = parseFloat(row.querySelector('.dist').value);
+        let t = parseFloat(row.querySelector('.time').value);
+        const dUnit = row.querySelector('.dist-unit').value;
+        const tUnit = row.querySelector('.time-unit').value;
+
+        // 單位換算
+        if(dUnit === 'km') d *= 1000;
+        if(tUnit === 'hr') t *= 3600;
+
+        const speed = t > 0 ? (d / t).toFixed(2) : 0;
+        speeds.push(speed);
+
+        resultHTML += `<tr><td>${type}</td><td>${d}</td><td>${t}</td><td>${speed}</td></tr>`;
+    });
+
+    document.getElementById('result-body').innerHTML = resultHTML;
+
+    // 動畫呈現 (以相對比例移動)
+    const maxSpeed = Math.max(...speeds, 1);
+    rows.forEach((type, index) => {
+        const vElement = document.getElementById(type + '-v');
+        vElement.style.left = '0%'; 
+        setTimeout(() => {
+            // 計算移動比例，最快的到 85% 位置
+            const position = (speeds[index] / maxSpeed) * 85;
+            vElement.style.left = position + '%';
+        }, 50);
+    });
+}
+</script>
+</body>
+</html>
